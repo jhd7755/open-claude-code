@@ -1,6 +1,8 @@
 # open-claude-code
 
-[中文](README.md)/[English](README_EN.md)
+<p align="center">
+  <strong>English</strong> · <a href="./README.md">中文</a>
+</p>
 
 `open-claude-code` is reconstructed from sourcemap information related to `@anthropic-ai/claude-code@2.1.88`. Based on that recovery work, this repository includes build fixes, structural restoration, and runtime adjustments. Current status: the project has been repaired and can be run locally for code reading and study.
 
@@ -20,6 +22,24 @@ This repository mainly preserves the core engineering structure of the Claude Co
 - `stubs/`: local stub dependencies
 - `images/`: demo screenshots
 
+### Private MCP/NAPI compatibility and related status
+
+The items below describe the current state of the private MCP and related native / NAPI compatibility layers in this recovered build. The table keeps only two signals: **whether the implementation is aligned with the official/original path**, and **the current recovery level (fully complete / mostly complete / graceful-degradation only)**.
+
+| Component | Progress (official alignment) | Availability (recovery level) |
+| --- | --- | --- |
+| `@ant/claude-for-chrome-mcp` | Aligned with the official JS / bridge structure. | Mostly complete; still requires the external Chrome extension and socket bridge runtime. |
+| `@ant/computer-use-mcp` | Aligned with the official MCP server / tool schema. | Mostly complete; real execution still depends on the native input / swift backends. |
+| `@ant/computer-use-input` | Aligned with the official `.node` prebuild path. | Mostly complete; the restored path is currently centered on macOS. |
+| `@ant/computer-use-swift` | Aligned with the official `computer_use.node` path. | Mostly complete; the restored native flow is currently centered on macOS. |
+| `image-processor-napi` | Aligned with the official `.node` path, with an added JS fallback. | Mostly complete; native-first, with `sharp` as fallback. |
+| `color-diff-napi` | Self-implemented TypeScript compatibility layer. | Mostly complete; the main path works, but it is not the official native implementation. |
+| `audio-capture-napi` | Aligned with the official `.node` path. | Mostly complete; multi-platform native modules are restored, but real-device validation is still needed. |
+| `url-handler-napi` | Aligned with the official `.node` path. | Mostly complete; the restored native listener is currently macOS-focused. |
+| `modifiers-napi` | Aligned with the official Bun FFI approach. | Mostly complete; usable on macOS + Bun, with safe degradation elsewhere. |
+
+> Overall: the native-path recoveries are primarily aligned with the official/original implementation, `color-diff-napi` remains a self-implemented compatibility layer, and `modifiers-napi` follows the official Bun FFI approach; the browser / computer-use chain still depends on external runtimes.
+
 ## Requirements
 
 - Node.js 18 or later
@@ -31,26 +51,35 @@ This repository mainly preserves the core engineering structure of the Claude Co
 Install dependencies:
 
 ```bash
-npm install
+bun install or npm install
 ```
 
-Check the restored version:
+Check the version:
 
 ```bash
-npm run smoke
+bun run version or npm run version
 ```
 
 Start directly:
 
 ```bash
-node ./dist/cli.js
+bun run dev or npm run dev
 ```
 
 Rebuild if needed:
 
 ```bash
-npm run build
+bun run build or npm run build
 ```
+
+## Helper Scripts
+
+The repository also includes helper scripts for source restoration, platform binary download, native dependency extraction, and staging. Detailed usage is documented in [`scripts/README.md`](./scripts/README.md).
+
+- `download-claude-binaries.cmd`: download Claude binaries for all supported platforms by version.
+- `extract-native-deps-from-claude.mjs`: extract recognizable native dependencies and reports from Claude binaries.
+- `stage-recovered-vendor-from-artifacts.mjs`: stage extracted results into a separate recovered vendor/stubs tree for manual merge or comparison.
+- `restore-sourcemap-sources.mjs`: restore sources and compatibility-layer files from sourcemaps.
 
 ## Screenshots
 
@@ -61,6 +90,8 @@ npm run build
 ### Interaction
 
 ![Interaction](./images/snapshot2.png)
+
+![Interaction2](./images/snapshot3.png)
 
 ## Disclaimer
 
